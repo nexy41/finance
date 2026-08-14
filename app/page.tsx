@@ -116,7 +116,7 @@ export default function Home() {
 
       <div className="stage-main">
         {section === "claims" && <ClaimsHome claims={myClaims.filter(match)} filtered={q.length > 0} onUpload={() => setShowUpload(true)} />}
-        {section === "review" && <ReviewHome claims={claims.filter(match)} pending={pending} filtered={q.length > 0} onOpen={setActiveClaim} onHistory={() => setShowReviewHistory(true)} />}
+        {section === "review" && <ReviewHome claims={claims.filter(match)} filtered={q.length > 0} onOpen={setActiveClaim} onHistory={() => setShowReviewHistory(true)} />}
         {section === "invoices" && <InvoicesHome visible={invoiceMatches} onCreate={() => setShowInvoice(true)} onPreview={() => setShowInvoicePreview(true)} onTemplate={() => setShowTemplate(true)} />}
       </div>
 
@@ -139,7 +139,7 @@ export default function Home() {
                 <span className="activity-text"><strong>Official Nexor template</strong><small>PDF · version 1.0</small></span>
               </div>
             </div>
-            <button className="secondary" style={{ width: "100%", marginTop: 14 }} onClick={() => setShowTemplate(true)}>View current template</button>
+            <button className="secondary full-width" onClick={() => setShowTemplate(true)}>View current template</button>
           </section>
         </>}
       </div>
@@ -164,20 +164,20 @@ function ClaimsHome({ claims, filtered, onUpload }: { claims: Claim[]; filtered:
       <Stat tone="blush" icon="check" label="Approved" period="August 2026" value="RM 126.00" />
     </section>
 
-    <section>
+    <section className="block">
       <div className="section-head">
         <h2>My claims</h2>
         <button className="icon-action" onClick={onUpload} aria-label="New claim"><Icon name="plus" /></button>
       </div>
-      {claims.length > 0 && <>
-        <p className="mini-label" style={{ marginTop: 22 }}>Latest activity</p>
+      {claims.length > 0 && <div className="labelled">
+        <p className="mini-label">Latest activity</p>
         <div className="chip-row">
           {claims.slice(0, 3).map((claim, index) => <div className="chip" key={claim.id}>
             <span className="chip-avatar" style={{ background: tints[index % tints.length] }}>{initials(claim.merchant)}</span>
             <span className="chip-text"><strong>{claim.merchant}</strong><small>{money.format(claim.amount)} · {claim.id}</small></span>
           </div>)}
         </div>
-      </>}
+      </div>}
     </section>
 
     <section className="panel">
@@ -194,10 +194,10 @@ function ClaimsHome({ claims, filtered, onUpload }: { claims: Claim[]; filtered:
   </>;
 }
 
-function ReviewHome({ claims, pending, filtered, onOpen, onHistory }: { claims: Claim[]; pending: Claim[]; filtered: boolean; onOpen: (claim: Claim) => void; onHistory: () => void }) {
+function ReviewHome({ claims, filtered, onOpen, onHistory }: { claims: Claim[]; filtered: boolean; onOpen: (claim: Claim) => void; onHistory: () => void }) {
   const claimants = Array.from(new Set(claims.map((claim) => claim.submittedBy)));
   return <>
-    <section>
+    <section className="block">
       <div className="section-head">
         <div>
           <h2>Pending review</h2>
@@ -207,15 +207,15 @@ function ReviewHome({ claims, pending, filtered, onOpen, onHistory }: { claims: 
           <button className="secondary" onClick={onHistory}>Review history</button>
         </div>
       </div>
-      {claimants.length > 0 && <>
-        <p className="mini-label" style={{ marginTop: 22 }}>Claimants in this queue</p>
+      {claimants.length > 0 && <div className="labelled">
+        <p className="mini-label">Claimants in this queue</p>
         <div className="chip-row">
           {claimants.slice(0, 3).map((person, index) => <div className="chip" key={person}>
             <span className="chip-avatar" style={{ background: tints[index % tints.length] }}>{initials(person === "You" ? "Aina Rahman" : person)}</span>
             <span className="chip-text"><strong>{person}</strong><small>{claims.filter((claim) => claim.submittedBy === person).length} claims in view</small></span>
           </div>)}
         </div>
-      </>}
+      </div>}
     </section>
 
     <section className="panel">
@@ -243,28 +243,27 @@ function InvoicesHome({ visible, onCreate, onPreview, onTemplate }: { visible: b
       <Stat tone="blush" icon="clock" label="Awaiting payment" period="4 invoices" value="RM 8,720" />
     </section>
 
-    <section>
+    <section className="block">
       <div className="section-head">
-        <h2>Documents</h2>
+        <div>
+          <h2>Latest draft</h2>
+          <p>Drafts are never sent automatically.</p>
+        </div>
         <div className="section-head-actions">
           <button className="secondary" onClick={onTemplate}>Current template</button>
           <button className="icon-action" onClick={onCreate} aria-label="Create invoice"><Icon name="plus" /></button>
         </div>
       </div>
-    </section>
-
-    <section className="panel">
-      <div className="panel-heading">
-        <div><h2>Latest invoice</h2><p>Drafts are never sent automatically.</p></div>
-        <span className="draft-tag">DRAFT PREVIEW</span>
-      </div>
-      {visible ? <div className="invoice-card">
+      {visible ? <div className="doc-surface">
         <div>
-          <p className="doc-no">NEX-2026-08-DRAFT-03</p>
+          <div className="doc-meta">
+            <p className="doc-no">NEX-2026-08-DRAFT-03</p>
+            <span className="draft-tag">NOT ISSUED</span>
+          </div>
           <h3>TechNova Solutions Sdn. Bhd.</h3>
-          <p>AI workflow design &amp; implementation</p>
+          <p className="doc-desc">AI workflow design &amp; implementation</p>
         </div>
-        <div className="invoice-total">
+        <div className="doc-total">
           <span>Total due</span>
           <strong>RM 4,800.00</strong>
           <button className="secondary" onClick={onPreview}>Open preview</button>
@@ -316,7 +315,7 @@ function ActivityPanel({ title, rows, onOpen }: { title: string; rows: Claim[]; 
       <button className="text-button" onClick={onOpen}>View all</button>
     </header>
     <div className="activity">
-      {rows.length === 0 && <p className="mini-label" style={{ padding: "6px" }}>Nothing recorded yet.</p>}
+      {rows.length === 0 && <p className="mini-label activity-empty">Nothing recorded yet.</p>}
       {rows.slice(0, 4).map((claim) => <div className="activity-row" key={claim.id}>
         <span className="activity-glyph"><Icon name="receipt" size={18} /></span>
         <span className="activity-text"><strong>{claim.merchant}</strong><small>{claim.date} · {claim.status}</small></span>
@@ -424,7 +423,7 @@ function InvoiceModal({ onClose, onCreate }: { onClose: () => void; onCreate: ()
       <label>Unit cost (MYR)<input value={unitCost} onChange={(event) => setUnitCost(event.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" /></label>
       <label>Quantity<input value={quantity} onChange={(event) => setQuantity(event.target.value.replace(/\D/g, ""))} inputMode="numeric" /></label>
     </div>
-    <p className="modal-copy" style={{ marginBottom: 0 }}>Calculated amount: <strong>{money.format(total)}</strong></p>
+    <p className="modal-total">Calculated amount: <strong>{money.format(total)}</strong></p>
     {error && <p className="form-error">{error}</p>}
     <div className="modal-actions">
       <button className="secondary" onClick={onClose}>Cancel</button>
