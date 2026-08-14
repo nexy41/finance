@@ -18,11 +18,32 @@ const SIGN_IN_PATH = "/signin-with-chatgpt";
 const SIGN_OUT_PATH = "/signout-with-chatgpt";
 const CALLBACK_PATH = "/callback";
 
+// Dispatch injects the identity headers below on the hosted Site. Nothing does
+// that on a developer machine, so every write route would fail locally. This
+// stand-in applies only when the build is not production AND the request came
+// to a loopback host, two conditions the deployed worker can never satisfy.
+const LOCAL_DEV_USER: ChatGPTUser = {
+  userId: "local-dev-user",
+  displayName: "Local Dev",
+  email: "local-dev@localhost",
+  fullName: "Local Dev",
+};
+
+function isLoopbackHost(host: string | null): boolean {
+  if (!host) return false;
+  const hostname = host.split(":")[0].toLowerCase();
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
+}
+
 export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
   const requestHeaders = await headers();
   const userId = requestHeaders.get(USER_ID_HEADER);
   const email = requestHeaders.get(USER_EMAIL_HEADER);
-  if (!userId || !email) return null;
+  if (!userId || !email) {
+    const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+    const local = process.env.NODE_ENV !== "production" && isLoopbackHost(host);
+    return local ? LOCAL_DEV_USER : null;
+  }
 
   const encodedFullName = requestHeaders.get(USER_FULL_NAME_HEADER);
   const fullName =
